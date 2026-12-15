@@ -18,43 +18,28 @@ h1,h2,h3{line-height:1.1;margin:0}a{color:inherit}
 html{scroll-padding-top:70px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
-<style>
-:root{--sw:270px}
-.side{position:fixed;top:0;left:0;bottom:0;width:var(--sw);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 10px 40px;z-index:20;overscroll-behavior:contain}
-.side .st{font-weight:800;font-size:20px;padding:4px 10px 12px;color:var(--pine)}
-:root{--pine-t:light-dark(#1d4130,#9fd0b2)}.side .st{color:var(--pine-t)}
-.side details{border-radius:12px}
-.side summary{list-style:none;cursor:pointer}.side summary::-webkit-details-marker{display:none}
-.side .sec{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 8px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px}
-.side .sec svg{flex:none;width:38px;height:38px;border-radius:10px;background:light-dark(#eef2ec,#223229)}
-.side .sec span{flex:1}
-.side .sec em{font-style:normal;font-size:13px;font-weight:700;background:var(--sun);color:#2a1d00;border-radius:99px;padding:1px 8px}
-.side .sec:hover,.side .sec.on{background:light-dark(#eef2ec,#223229)}
-.side .solo{margin-top:4px}
-.side ul{list-style:none;margin:2px 0 8px;padding:0 0 0 56px}
-.side li a{display:block;padding:7px 8px;border-radius:8px;text-decoration:none;font-size:14.5px;color:var(--mut)}
-.side li a:hover,.side li a.on{color:var(--ink);background:light-dark(#f2f4ef,#1f2c24)}
-.side a:focus-visible,.burger:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
-.mt{position:absolute;opacity:0;pointer-events:none}
-.burger,.scrim{display:none}
-body{padding-left:var(--sw)}
+<style id="dockcss">
+.dock{position:fixed;z-index:20;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;padding:10px 8px;border-radius:22px;background:light-dark(#ffffffb3,#18241db3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid light-dark(#0000001a,#ffffff1a);box-shadow:0 8px 30px #0000002e;opacity:.4;transition:opacity .25s}
+.dock:hover,.dock:focus-within{opacity:1}
+.dock a{position:relative;display:block;width:44px;height:44px;border-radius:12px;overflow:hidden;background:light-dark(#eef2ec,#223229);transition:transform .18s,margin .18s;transform-origin:left center}
+.dock a svg{width:100%;height:100%;display:block}
+.dock a:hover{transform:scale(1.35);margin:6px 0}
+.dock a:hover+a{transform:scale(1.12)}
+.dock a:has(+a:hover){transform:scale(1.12)}
+.dock a.on{box-shadow:0 0 0 2.5px var(--sun)}
+.dock a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media(max-width:900px){
+ .dock{left:50%;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:row;padding:7px;gap:6px;opacity:.7}
+ .dock a{width:40px;height:40px;transform-origin:center bottom}
+ .dock a:hover{transform:scale(1.2);margin:0 4px}
+ body{padding-bottom:80px}
+}
+@media(min-width:901px){body{padding-left:72px}}
 html{scroll-padding-top:16px}
-.c{scroll-margin-top:16px}
-.go{display:flex;flex-wrap:wrap;gap:8px}
-.go{gap:6px!important}.go a{flex:1 1 0;justify-content:center;white-space:nowrap;font-size:14px;background:transparent!important;color:var(--ink)!important;border:1.5px solid var(--line);padding:0 6px!important}
+.go{display:flex;flex-wrap:wrap;gap:6px}
+.go a{flex:1 1 0;justify-content:center;white-space:nowrap;font-size:14px;background:transparent!important;color:var(--ink)!important;border:1.5px solid var(--line);padding:0 6px!important}
 .go a.b1{background:var(--pine)!important;color:#fff!important;border-color:var(--pine)}
 .go a:hover{border-color:var(--pine)}
-@media(max-width:900px){
- body{padding-left:0}
- html{scroll-padding-top:70px}.c{scroll-margin-top:70px}
- .side{transform:translateX(-102%);transition:transform .25s;width:min(86vw,320px);box-shadow:0 0 40px #0004}
- .mt:checked~.side{transform:none}
- .burger{display:flex;align-items:center;gap:10px;position:fixed;left:12px;top:12px;z-index:15;min-height:44px;padding:0 16px 0 12px;border-radius:99px;background:var(--pine);color:#fff;font-weight:700;box-shadow:0 4px 16px #0003;cursor:pointer}
- .burger span,.burger span::before,.burger span::after{display:block;width:18px;height:2px;background:#fff;position:relative;content:""}
- .burger span::before{position:absolute;top:-6px}.burger span::after{position:absolute;top:6px}
- .mt:checked~.scrim{display:block;position:fixed;inset:0;background:#0006;z-index:18}
- .hero .w{padding-top:72px!important}
-}
 </style>
 </head>
 <body>
@@ -120,7 +105,7 @@ nav.top a:focus-visible{outline:3px solid var(--sun)}
  </div>
 </div></header>
 
-<input type="checkbox" id="mt" class="mt" aria-label="Mở mục lục"><label for="mt" class="burger"><span></span>Mục lục</label><label for="mt" class="scrim" aria-hidden="true"></label><aside class="side" aria-label="Mục lục"><div class="st">Đà Lạt</div><details open><summary><a href="#an-sang" class="sec"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#banhcan"/></svg><span>1. Ăn sáng</span><em>8</em></a></summary><ul><li><a href="#banh-can-le">Bánh căn Lệ</a></li><li><a href="#banh-can-31-nguyen-trai">Bánh căn 31 Nguyễn Trãi</a></li><li><a href="#banh-uot-long-ga-long">Bánh ướt lòng gà Long</a></li><li><a href="#bun-bo-boc-khoi-doan-vien">Bún bò bốc khói Đoàn Viên</a></li><li><a href="#bun-bo-tiem-lanh">Bún bò Tiệm Lành</a></li><li><a href="#banh-mi-xiu-mai-hoang-dieu">Bánh mì xíu mại Hoàng Diệu</a></li><li><a href="#mien-ga-nga">Miến gà Nga</a></li><li><a href="#pho-thung-so-4">Phở Thưng số 4</a></li></ul></details><details><summary><a href="#bua-chinh" class="sec"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#hotpot"/></svg><span>2. Lẩu &amp; bữa chính</span><em>10</em></a></summary><ul><li><a href="#bina-bina">Bina Bina</a></li><li><a href="#bep-vuon-da-lat">Bếp vườn Đà Lạt</a></li><li><a href="#tiem-com-bep-nha-go">Tiệm Cơm Bếp Nhà Gỗ</a></li><li><a href="#tui-mo-to-garden">Túi Mơ To Garden</a></li><li><a href="#tiem-an-da-lat-pho">Tiệm ăn Đà Lạt Phố</a></li><li><a href="#lau-ga-la-e-tao-ngo">Lẩu gà lá é Tao Ngộ</a></li><li><a href="#lau-bo-quan-go-ba-toa">Lẩu bò Quán Gỗ Ba Toa</a></li><li><a href="#leguda-buffet-rau">Léguda Buffet Rau</a></li><li><a href="#tiem-com-hoi-do">Tiệm cơm Hồi Đó</a></li><li><a href="#the-thai-cuisine">The Thai Cuisine</a></li></ul></details><details><summary><a href="#an-vat" class="sec"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#icecream"/></svg><span>3. Ăn vặt</span><em>7</em></a></summary><ul><li><a href="#kem-bo-thanh-thao">Kem bơ Thanh Thảo</a></li><li><a href="#kem-bo-phung">Kem bơ Phụng</a></li><li><a href="#banh-trang-nuong-di-dinh">Bánh tráng nướng Dì Đinh</a></li><li><a href="#nem-nuong-ba-hung">Nem nướng Bà Hùng</a></li><li><a href="#che-com-khu-nha-chung">Chè cốm khu Nhà Chung</a></li><li><a href="#xap-xap-ba-trieu">Xắp xắp Bà Triệu</a></li><li><a href="#cho-dem-da-lat">Chợ đêm Đà Lạt</a></li></ul></details><details><summary><a href="#ca-phe" class="sec"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#cup"/></svg><span>4. Cà phê</span><em>11</em></a></summary><ul><li><a href="#ca-phe-ca-phao-signature">Cà Phê Cà Pháo Signature</a></li><li><a href="#the-diff-house-s">The Diff House&#39;s</a></li><li><a href="#hoang-hon-chieu">Hoàng Hôn Chiều</a></li><li><a href="#thung-lung-khoi-xanh">Thung Lũng Khói Xanh</a></li><li><a href="#nha-cua-thong">Nhà của Thông</a></li><li><a href="#goc-cua-tung">Góc của Tùng</a></li><li><a href="#lai">Lài</a></li><li><a href="#em-ca-phe">Êm cà phê</a></li><li><a href="#tiem-cua-thoi-thanh-xuan">Tiệm của Thời Thanh Xuân</a></li><li><a href="#memory-acoustic">Memory Acoustic</a></li><li><a href="#lo-da-lat">Lỡ Đà Lạt</a></li></ul></details><details><summary><a href="#di-choi" class="sec"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#waterfall"/></svg><span>5. Đi chơi</span><em>11</em></a></summary><ul><li><a href="#thac-datanla">Thác Datanla</a></li><li><a href="#ho-tuyen-lam">Hồ Tuyền Lâm</a></li><li><a href="#doi-da-phu">Đồi Đa Phú</a></li><li><a href="#mua-da-quy">Mùa dã quỳ</a></li><li><a href="#vuon-hoa-thanh-pho">Vườn hoa thành phố</a></li><li><a href="#samten-hills-dalat">Samten Hills Dalat</a></li><li><a href="#thon-13-ta-nung">Thôn 13 Tà Nung</a></li><li><a href="#yooberi-studio">Yooberi Studio</a></li><li><a href="#quang-truong-lam-vien">Quảng trường Lâm Viên</a></li><li><a href="#nha-tho-con-ga">Nhà thờ Con Gà</a></li><li><a href="#ga-da-lat">Ga Đà Lạt</a></li></ul></details><a href="#thang-12" class="sec solo"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#flower"/></svg><span>Tháng 12 này</span></a><a href="#nguon" class="sec solo"><span>Nguồn</span></a></aside>
+<nav class="dock" aria-label="Các mục"><a href="#an-sang" aria-label="Ăn sáng" title="Ăn sáng"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#banhcan"/></svg></a><a href="#bua-chinh" aria-label="Lẩu &amp; bữa chính" title="Lẩu &amp; bữa chính"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#hotpot"/></svg></a><a href="#an-vat" aria-label="Ăn vặt" title="Ăn vặt"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#icecream"/></svg></a><a href="#ca-phe" aria-label="Cà phê" title="Cà phê"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#cup"/></svg></a><a href="#di-choi" aria-label="Đi chơi" title="Đi chơi"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#waterfall"/></svg></a><a href="#thang-12" aria-label="Tháng 12 này" title="Tháng 12 này"><svg viewBox="0 0 200 125" preserveAspectRatio="xMidYMid slice"><use href="#flower"/></svg></a></nav>
 
 <style>
 section.s{padding:30px 0 6px}
@@ -331,12 +316,10 @@ section.s{padding:30px 0 6px}
 </div></footer>
 
 
-<script>
-{const mt=document.getElementById("mt");
-document.querySelectorAll(".side a").forEach(a=>a.addEventListener("click",e=>{if(a.closest("summary")){const d=a.closest("details");if(!d.open){d.open=true}}mt.checked=false}));
-const links=[...document.querySelectorAll(".side a[href^='#']")];
-const io=new IntersectionObserver(es=>{es.forEach(en=>{if(!en.isIntersecting)return;const id=en.target.id;links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+id));const sec=en.target.closest("section");if(sec){const s=links.find(l=>l.getAttribute("href")==="#"+sec.id);if(s)s.classList.add("on")}})},{rootMargin:"-30% 0px -60% 0px"});
-document.querySelectorAll(".c,#thang-12,#nguon").forEach(el=>io.observe(el));}
+<script id="dockjs">
+{const links=[...document.querySelectorAll(".dock a")];
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+en.target.id))})},{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.s,#thang-12").forEach(el=>io.observe(el));}
 </script>
 </body>
 </html>

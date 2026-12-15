@@ -408,143 +408,217 @@ section.s{padding:30px 0 6px}
 <dl><dt>Địa chỉ</dt><dd>Quang Trung</dd></dl>
 <p class="cr2">Ảnh: Vinpearl</p><a class="lk" href="https://www.google.com/maps/search/?api=1&query=Ga%20%C4%90%C3%A0%20L%E1%BA%A1t%20Quang%20Trung%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener" aria-label="Mở trên Google Maps"></a></div></article></div></div></section>
 <section class="s" id="chia-tien"><div class="w"><div class="sh"><div class="no">7</div><h2>Chia tiền</h2></div>
-<p class="sub">Ghi lại ai đã trả gì. Tool tự tính mỗi người còn nợ bao nhiêu và chỉ cách chuyển ít lần nhất. Dữ liệu lưu trên máy bạn; muốn cả nhóm cùng xem thì gửi link chia sẻ.</p>
-<div id="sp-import" class="sp-banner" hidden><span>Link này có sẵn dữ liệu chia tiền của nhóm.</span><button type="button" id="sp-imp-yes">Mở dữ liệu này</button><button type="button" class="ghost" id="sp-imp-no">Bỏ qua</button></div>
-<div class="sp">
- <div class="sp-card">
-  <h3>1 · Thành viên</h3>
-  <form id="sp-mform" class="sp-row"><input id="sp-mname" placeholder="Tên, vd: Minh" maxlength="24" autocomplete="off"><button type="submit">Thêm</button></form>
-  <div id="sp-members" class="sp-chips"></div>
+<p class="sub">Ai trả gì thì ghi vào, cuối chuyến tool tự tính ai cần chuyển cho ai.</p>
+<div id="sp-import" class="sp-banner" hidden><span>Link này có dữ liệu chia tiền của nhóm bạn.</span><button type="button" id="sp-imp-yes">Mở dữ liệu</button><button type="button" class="ghost" id="sp-imp-no">Bỏ qua</button></div>
+<div class="sp2">
+ <div class="sp-hero">
+  <div class="sp-hero-top"><div><small>Tổng đã chi</small><strong id="sp-total">0đ</strong></div><div class="r"><small>Trung bình</small><b id="sp-avg">0đ/người</b></div></div>
+  <div class="sp-people"><div id="sp-avs" class="sp-avs"></div><button type="button" class="sp-addm" id="sp-addm" aria-label="Thêm thành viên">＋</button></div>
+  <form id="sp-mform" class="sp-mform" hidden><input id="sp-mname" placeholder="Tên thành viên" maxlength="20" autocomplete="off" enterkeyhint="done"><button type="submit">Thêm</button></form>
+  <p id="sp-hint" class="sp-hint"></p>
  </div>
- <div class="sp-card">
-  <h3>2 · Thêm khoản chi</h3>
-  <form id="sp-eform">
-   <input id="sp-desc" placeholder="Nội dung, vd: Lẩu gà lá é" maxlength="60" autocomplete="off">
-   <div class="sp-row"><input id="sp-amt" inputmode="decimal" placeholder="Số tiền: 450k, 1tr2" autocomplete="off"><select id="sp-payer" aria-label="Người trả"></select></div>
-   <div class="sp-lbl">Chia đều cho <button type="button" class="link" id="sp-all">chọn tất cả</button></div>
-   <div id="sp-among" class="sp-chips"></div>
-   <button type="submit" class="wide">Thêm khoản chi</button>
-   <p id="sp-err" class="sp-err" role="alert"></p>
-  </form>
- </div>
- <div class="sp-card">
-  <h3>3 · Các khoản đã chi <span id="sp-total" class="sp-tot"></span></h3>
-  <ul id="sp-list" class="sp-list"></ul>
- </div>
- <div class="sp-card">
-  <h3>4 · Kết quả</h3>
-  <table class="sp-tbl"><thead><tr><th>Người</th><th>Đã trả</th><th>Phần phải chịu</th><th>Còn lại</th></tr></thead><tbody id="sp-bal"></tbody></table>
-  <h4>Cách chuyển tiền gọn nhất</h4>
-  <ul id="sp-settle" class="sp-settle"></ul>
-  <div class="sp-row wrap"><button type="button" id="sp-copy">Sao chép kết quả</button><button type="button" id="sp-share">Sao chép link chia sẻ</button><button type="button" class="ghost" id="sp-reset">Xoá hết</button></div>
-  <p id="sp-msg" class="sp-msg" aria-live="polite"></p>
- </div>
-</div></div></section>
+ <div class="sp-block"><h3>Ai chuyển cho ai</h3><ul id="sp-settle" class="sp-settle"></ul></div>
+ <div class="sp-block"><h3>Từng người</h3><div id="sp-bal" class="sp-bal"></div></div>
+ <div class="sp-block"><h3>Các khoản đã chi</h3><ul id="sp-list" class="sp-list"></ul></div>
+ <div class="sp-tools"><button type="button" id="sp-copy">📋 Gửi kết quả</button><button type="button" id="sp-share">🔗 Link cho nhóm</button><button type="button" class="ghost" id="sp-reset">Làm lại từ đầu</button></div>
+</div>
+<button type="button" class="sp-fab" id="sp-fab">＋ Thêm khoản chi</button>
+</div></section>
+<dialog id="sp-sheet" class="sp-sheet" aria-labelledby="sp-sh-t">
+ <form id="sp-eform" method="dialog">
+  <div class="sp-grab"></div>
+  <h3 id="sp-sh-t">Thêm khoản chi</h3>
+  <div id="sp-cats" class="sp-cats" role="radiogroup" aria-label="Loại"></div>
+  <label class="sp-amt"><input id="sp-amt" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="Số tiền (nghìn đồng)"><span>.000đ</span></label>
+  <div class="sp-quick" id="sp-quick"></div>
+  <input id="sp-desc" class="sp-in" placeholder="Ghi chú (không bắt buộc)" maxlength="60" autocomplete="off">
+  <div class="sp-lbl">Ai trả?</div>
+  <div id="sp-payer" class="sp-pick" role="radiogroup" aria-label="Người trả"></div>
+  <div class="sp-lbl">Chia cho <button type="button" class="link" id="sp-all">cả nhóm</button></div>
+  <div id="sp-among" class="sp-pick"></div>
+  <p id="sp-prev" class="sp-prev"></p>
+  <p id="sp-err" class="sp-err" role="alert"></p>
+  <div class="sp-actions"><button type="button" class="ghost" id="sp-del" hidden>Xoá</button><button type="button" class="ghost" id="sp-cancel">Huỷ</button><button type="submit" id="sp-save">Lưu</button></div>
+ </form>
+</dialog>
+<div id="sp-toast" class="sp-toast" role="status" hidden><span></span><button type="button">Hoàn tác</button></div>
 <style>
-.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
-.sp-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-.sp-card h3{font:700 19px/1.3 "Fraunces",serif;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.sp-card h4{margin:16px 0 8px;font-size:15px}
-.sp input,.sp select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;width:100%;box-sizing:border-box}
-.sp form>*{margin-bottom:10px}
-.sp-row{display:flex;gap:8px}.sp-row.wrap{flex-wrap:wrap;margin-top:14px}
-.sp-row select{max-width:42%}
-.sp button,.sp-banner button{font:600 15px "Lexend",sans-serif;border:0;border-radius:12px;padding:10px 14px;background:var(--pine);color:#f4efe2;cursor:pointer;white-space:nowrap}
-.sp button.wide{width:100%}
-.sp button.ghost,.sp-banner button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
-.sp button.link{background:none;color:var(--pine);padding:0;font-size:13px;text-decoration:underline}
-@media (prefers-color-scheme:dark){.sp button.link{color:var(--sun)}}
-.sp-lbl{font-size:14px;color:var(--mut);display:flex;gap:10px;align-items:center}
-.sp-chips{display:flex;flex-wrap:wrap;gap:8px}
-.sp-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14px}
-.sp-chip button{background:none!important;color:var(--mut)!important;padding:0 2px!important;font-size:16px!important;line-height:1}
-.sp-chips label{cursor:pointer}
-.sp-chips input{position:absolute;opacity:0;width:1px;height:1px}
-.sp-chips input:checked+span{background:var(--pine);color:#f4efe2;border-color:var(--pine)}
-.sp-chips input:focus-visible+span{outline:2px solid var(--sun)}
-.sp-list,.sp-settle{list-style:none;margin:0;padding:0}
-.sp-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
-.sp-list li:first-child{border-top:0}
-.sp-list .d{flex:1;min-width:0}.sp-list .d b{display:block}.sp-list .d small{color:var(--mut)}
-.sp-list .a{font-weight:700;white-space:nowrap}
-.sp-list button{padding:4px 8px!important;background:none!important;color:var(--mut)!important;font-size:18px!important}
-.sp-empty{color:var(--mut);font-size:14px}
-.sp-tot{font:600 15px "Lexend",sans-serif;color:var(--mut)}
-.sp-tbl{width:100%;border-collapse:collapse;font-size:14px}
-.sp-tbl th{text-align:left;color:var(--mut);font-weight:500;padding:6px 4px;border-bottom:1px solid var(--line)}
-.sp-tbl td{padding:8px 4px;border-bottom:1px solid var(--line)}
-.sp-tbl td:not(:first-child),.sp-tbl th:not(:first-child){text-align:right;white-space:nowrap}
+#chia-tien .w{position:relative}
+.sp2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
+.sp-hero{grid-column:1/-1;background:linear-gradient(150deg,#1d4130,#2c5a43);color:#f4efe2;border-radius:22px;padding:20px}
+.sp-hero-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sp-hero small{display:block;opacity:.75;font-size:13px}
+.sp-hero strong{font:800 clamp(30px,8vw,40px)/1.1 "Fraunces",serif;letter-spacing:-.5px}
+.sp-hero .r{text-align:right}.sp-hero .r b{font-size:16px}
+.sp-people{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sp-avs{display:flex;flex-wrap:wrap;gap:8px}
+.sp-av{--h:150;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:hsl(var(--h) 65% 55%);color:#fff;font:700 15px "Lexend",sans-serif;flex:none;position:relative}
+.sp-avs .sp-av button{position:absolute;inset:0;border-radius:50%;background:none;border:0;cursor:pointer}
+.sp-addm{width:38px;height:38px;border-radius:50%;border:2px dashed #f4efe299;background:none;color:#f4efe2;font-size:20px;cursor:pointer}
+.sp-mform{display:flex;gap:8px;margin-top:12px}
+.sp-mform input{flex:1;min-width:0;font:inherit;padding:11px 14px;border-radius:12px;border:0;background:#ffffff;color:#15231a}
+.sp-mform button,.sp-tools button,.sp-banner button,.sp-actions button,.sp-fab{font:600 15px "Lexend",sans-serif;border:0;border-radius:14px;padding:11px 16px;cursor:pointer}
+.sp-mform button{background:var(--sun);color:#1d4130}
+.sp-hint{margin:10px 0 0;font-size:14px;opacity:.85}.sp-hint:empty{display:none}
+.sp-block{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 10px}
+.sp-block h3{font:700 18px "Fraunces",serif;margin:0 0 10px}
+.sp-settle,.sp-list{list-style:none;margin:0;padding:0}
+.sp-settle li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sp-settle li:first-child{border-top:0}
+.sp-settle .mid{flex:1;min-width:0;font-size:14px;color:var(--mut)}
+.sp-settle .mid b{display:block;font-size:17px;color:var(--ink)}
+.sp-settle .arrow{color:var(--mut)}
+.sp-settle button{font:600 13px "Lexend",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.sp-bal{display:grid;gap:8px}
+.sp-bal div{display:flex;align-items:center;gap:10px;font-size:14px}
+.sp-bal .nm{flex:1;min-width:0}.sp-bal .nm small{display:block;color:var(--mut);font-size:12px}
+.sp-bal .v{font-weight:700;white-space:nowrap}
 .pos{color:#1f8a4c}.neg{color:#c2412d}
 @media (prefers-color-scheme:dark){.pos{color:#5ad6a8}.neg{color:#ff8a73}}
-.sp-settle li{padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:8px}
-.sp-settle b{font-weight:700}
-.sp-err{color:#c2412d;font-size:14px;margin:0;min-height:0}
-.sp-msg{color:var(--mut);font-size:14px;margin:8px 0 0;min-height:1em}
-.sp-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--sun);color:#251a00;border-radius:14px;padding:12px 14px;margin-bottom:14px}
-.sp-banner span{flex:1 1 220px}
+.sp-list li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px}
+.sp-list li:first-child{border-top:0}
+.sp-list li:hover{background:var(--bg)}
+.sp-list .ic{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:20px;flex:none}
+.sp-list .d{flex:1;min-width:0}.sp-list .d b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-list .d small{color:var(--mut);font-size:13px}
+.sp-list .a{font-weight:700;white-space:nowrap}
+.sp-empty{color:var(--mut);font-size:14px;padding:6px 0 10px;cursor:default!important;border:0!important}
+.sp-empty:hover{background:none!important}
+.sp-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.sp-tools button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sp-tools button.ghost{background:none;color:var(--mut);border-color:transparent;margin-left:auto}
+.sp-fab{position:sticky;bottom:84px;display:block;margin:18px auto 0;background:var(--sun);color:#1d4130;font-size:17px;padding:15px 26px;border-radius:999px;box-shadow:0 8px 24px #0004;z-index:5}
+.sp-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--sun);color:#251a00;border-radius:16px;padding:12px 14px;margin-bottom:14px}
 .sp-banner[hidden]{display:none}
+.sp-banner span{flex:1 1 200px}
+.sp-banner button{background:#1d4130;color:#f4efe2}.sp-banner button.ghost{background:none;color:#251a00;border:1px solid #251a0055}
+.sp-sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:92dvh;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);box-shadow:0 -10px 40px #0005}
+@media (min-width:700px){.sp-sheet{margin:auto;border-radius:24px}}
+.sp-sheet::backdrop{background:#0008}
+.sp-sheet form{padding:10px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.sp-grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 4px}
+.sp-sheet h3{font:700 20px "Fraunces",serif;margin:0}
+.sp-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.sp-cats label,.sp-pick label{flex:none;cursor:pointer}
+.sp-cats input,.sp-pick input{position:absolute;opacity:0;width:1px;height:1px}
+.sp-cats span{display:grid;place-items:center;width:58px;padding:6px 0;border-radius:14px;background:var(--bg);font-size:20px;border:2px solid transparent}
+.sp-cats span small{font-size:11px;color:var(--mut)}
+.sp-cats input:checked+span{border-color:var(--sun);background:light-dark(#fff6d6,#3a3214)}
+.sp-amt{display:flex;align-items:baseline;justify-content:center;gap:2px;padding:6px 0}
+.sp-amt input{font:800 44px/1.1 "Fraunces",serif;width:5.2ch;text-align:right;border:0;border-bottom:2px solid var(--line);background:none;color:var(--ink);padding:0}
+.sp-amt input:focus{outline:none;border-color:var(--sun)}
+.sp-amt span{font:600 22px "Lexend",sans-serif;color:var(--mut)}
+.sp-quick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.sp-quick button{font:600 13px "Lexend",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 11px;cursor:pointer}
+.sp-in{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.sp-lbl{font-size:14px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.sp-lbl .link{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;font:500 13px "Lexend",sans-serif;cursor:pointer}
+.sp-pick{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px}
+.sp-pick label>span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;width:54px;text-align:center;opacity:.45;transition:opacity .15s}
+.sp-pick span .sp-av{width:44px;height:44px;box-shadow:0 0 0 3px transparent}
+.sp-pick input:checked+span{opacity:1}
+.sp-pick .sp-av{display:grid!important}
+.sp-pick input:checked+span .sp-av{box-shadow:0 0 0 3px var(--sun)}
+.sp-pick input:focus-visible+span .sp-av{outline:2px solid var(--ink)}
+.sp-pick em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:54px}
+.sp-prev{margin:0;font-size:14px;color:var(--mut);text-align:center}
+.sp-err{margin:0;color:#c2412d;font-size:14px;text-align:center}.sp-err:empty{display:none}
+.sp-actions{display:flex;gap:8px}
+.sp-actions #sp-save{flex:1;background:#1d4130;color:#f4efe2}
+.sp-actions .ghost{background:var(--bg);color:var(--ink)}
+.sp-actions #sp-del{color:#c2412d}
+.sp-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#15231a;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:50;box-shadow:0 8px 24px #0005;font-size:14px;max-width:calc(100% - 32px)}
+.sp-toast[hidden]{display:none}
+.sp-toast button{background:none;border:0;color:var(--sun);font:700 14px "Lexend",sans-serif;cursor:pointer}
+.sp-toast button[hidden]{display:none}
 </style>
 <script id="splitjs">
 (()=>{
 const KEY="dalat-chia-tien-v1",$=id=>document.getElementById(id);
+const CATS=[["an","🍜","Ăn"],["uong","☕","Uống"],["nhau","🍻","Nhậu"],["xe","🛵","Đi lại"],["phong","🏨","Phòng"],["ve","🎟️","Vé"],["mua","🛍️","Mua sắm"],["khac","💸","Khác"]];
+const catOf=k=>CATS.find(c=>c[0]===k)||CATS[7];
 let S={m:[],e:[]};
-try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&Array.isArray(t.m))S=t}catch(_){}
+try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&Array.isArray(t.m)&&Array.isArray(t.e))S=t}catch(_){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
 const fmt=n=>Math.round(n).toLocaleString("vi-VN")+"đ";
+const short=n=>{n=Math.round(n);return n>=1e6?(n/1e6).toFixed(n%1e6?1:0).replace(".",",")+"tr":n>=1e3?Math.round(n/1e3)+"k":n+"đ"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function parseAmt(raw){
- let s=String(raw).toLowerCase().replace(/\s|đ|vnd/g,"");if(!s)return NaN;
- let m=s.match(/^(\d+)(?:tr|m)(\d*)$/);if(m)return +m[1]*1e6+(m[2]?+("0."+m[2])*1e6:0);
- m=s.match(/^(\d+(?:[.,]\d+)?)(tr|m|k|n)$/);if(m){const v=+m[1].replace(",",".");return v*(m[2]=="tr"||m[2]=="m"?1e6:1e3)}
- if(/^\d{1,3}([.,]\d{3})+$/.test(s))return +s.replace(/[.,]/g,"");
- const v=+s.replace(",",".");if(!isFinite(v))return NaN;return v<1000?v*1e3:v;
-}
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
+const ini=s=>{const w=s.trim().split(/\s+/);return (w.length>1?w[0][0]+w[w.length-1][0]:s.slice(0,2)).toUpperCase()};
+const av=m=>`<span class="sp-av" style="--h:${hue(m)}">${esc(ini(m))}</span>`;
 function shares(e){const n=e.among.length,base=Math.floor(e.amt/n);let r=e.amt-base*n;return e.among.map(()=>base+(r-->0?1:0))}
 function calc(){
  const b={};S.m.forEach(m=>b[m]={paid:0,owe:0});
  S.e.forEach(e=>{if(b[e.payer])b[e.payer].paid+=e.amt;shares(e).forEach((v,i)=>{if(b[e.among[i]])b[e.among[i]].owe+=v})});
  const cr=[],db=[];S.m.forEach(m=>{const d=b[m].paid-b[m].owe;if(d>0)cr.push([m,d]);else if(d<0)db.push([m,-d])});
- cr.sort((a,b)=>b[1]-a[1]);db.sort((a,b)=>b[1]-a[1]);const t=[];let i=0,j=0;
+ cr.sort((a,c)=>c[1]-a[1]);db.sort((a,c)=>c[1]-a[1]);const t=[];let i=0,j=0;
  while(i<db.length&&j<cr.length){const x=Math.min(db[i][1],cr[j][1]);if(x>0)t.push([db[i][0],cr[j][0],x]);db[i][1]-=x;cr[j][1]-=x;if(db[i][1]<=0)i++;if(cr[j][1]<=0)j++}
  return{b,t};
 }
-let among=null;
+const spend=()=>S.e.filter(e=>e.type!=="pay");
 function render(){
- $("sp-members").innerHTML=S.m.length?S.m.map((m,i)=>`<span class="sp-chip">${esc(m)}<button type="button" data-rm="${i}" aria-label="Xoá ${esc(m)}">×</button></span>`).join(""):'<span class="sp-empty">Chưa có ai. Thêm tên các thành viên trong nhóm.</span>';
- const pv=$("sp-payer").value;
- $("sp-payer").innerHTML=S.m.map(m=>`<option${m===pv?" selected":""}>${esc(m)}</option>`).join("")||"<option value=''>Người trả</option>";
- if(!among)among=new Set(S.m);[...among].forEach(m=>{if(!S.m.includes(m))among.delete(m)});
- $("sp-among").innerHTML=S.m.map((m,i)=>`<label><input type="checkbox" data-am="${i}"${among.has(m)?" checked":""}><span class="sp-chip">${esc(m)}</span></label>`).join("")||'<span class="sp-empty">Thêm thành viên trước.</span>';
- const tot=S.e.reduce((a,e)=>a+e.amt,0);$("sp-total").textContent=S.e.length?fmt(tot):"";
- $("sp-list").innerHTML=S.e.length?S.e.map((e,i)=>`<li><div class="d"><b>${esc(e.desc||"Khoản chi")}</b><small>${esc(e.payer)} trả · chia ${e.among.length===S.m.length?"cả nhóm":e.among.map(esc).join(", ")} · ${fmt(e.amt/e.among.length)}/người</small></div><span class="a">${fmt(e.amt)}</span><button type="button" data-del="${i}" aria-label="Xoá khoản này">×</button></li>`).join(""):'<li class="sp-empty">Chưa có khoản chi nào.</li>';
+ const tot=spend().reduce((a,e)=>a+e.amt,0);
+ $("sp-total").textContent=fmt(tot);$("sp-avg").textContent=S.m.length?fmt(tot/S.m.length)+"/người":"—";
+ $("sp-avs").innerHTML=S.m.map((m,i)=>`<span class="sp-av" style="--h:${hue(m)}" title="${esc(m)}">${esc(ini(m))}<button type="button" data-m="${i}" aria-label="${esc(m)}"></button></span>`).join("");
+ $("sp-hint").textContent=!S.m.length?"Bấm ＋ để thêm người đi cùng, bắt đầu từ chính bạn.":S.m.length<2?"Thêm ít nhất 2 người để chia.":!S.e.length?"Ổn rồi! Bấm “Thêm khoản chi” mỗi khi có người trả tiền.":"";
+ if(S.m.length<2)$("sp-mform").hidden=false;
  const{b,t}=calc();
- $("sp-bal").innerHTML=S.m.map(m=>{const d=b[m].paid-b[m].owe;return`<tr><td>${esc(m)}</td><td>${fmt(b[m].paid)}</td><td>${fmt(b[m].owe)}</td><td class="${d>0?"pos":d<0?"neg":""}">${d>0?"+":d<0?"−":""}${fmt(Math.abs(d))}</td></tr>`}).join("")||'<tr><td colspan="4" class="sp-empty">—</td></tr>';
- $("sp-settle").innerHTML=t.length?t.map(([f,to,x])=>`<li><b>${esc(f)}</b> chuyển cho <b>${esc(to)}</b>: <b>${fmt(x)}</b></li>`).join(""):`<li class="sp-empty">${S.e.length?"Mọi người đã huề, không ai nợ ai 🎉":"Thêm khoản chi để xem kết quả."}</li>`;
+ $("sp-settle").innerHTML=t.length?t.map(([f,to,x],i)=>`<li>${av(f)}<div class="mid"><b>${fmt(x)}</b>${esc(f)} <span class="arrow">→</span> ${esc(to)}</div>${av(to)}<button type="button" data-paid="${i}">Đã trả ✓</button></li>`).join(""):`<li class="sp-empty">${spend().length?"Xong hết rồi, không ai nợ ai 🎉":"Chưa có gì để chia."}</li>`;
+ $("sp-settle")._t=t;
+ $("sp-bal").innerHTML=S.m.length?S.m.map(m=>{const d=b[m].paid-b[m].owe;return`<div>${av(m)}<span class="nm">${esc(m)}<small>Đã trả ${short(b[m].paid)} · phần mình ${short(b[m].owe)}</small></span><span class="v ${d>0?"pos":d<0?"neg":""}">${d>0?"nhận "+fmt(d):d<0?"trả "+fmt(-d):"huề"}</span></div>`}).join(""):'<p class="sp-empty">Chưa có thành viên.</p>';
+ $("sp-list").innerHTML=S.e.length?S.e.map((e,i)=>[e,i]).reverse().map(([e,i])=>{const c=e.type==="pay"?["","✅",""]:catOf(e.cat);const sub=e.type==="pay"?`${esc(e.payer)} đã chuyển cho ${esc(e.among[0])}`:`${esc(e.payer)} trả · ${e.among.length===S.m.length?"cả nhóm":e.among.length+" người"} · ${short(e.amt/e.among.length)}/người`;return`<li data-i="${i}"><span class="ic">${c[1]}</span><span class="d"><b>${esc(e.desc||(e.type==="pay"?"Trả nợ":c[2]))}</b><small>${sub}</small></span><span class="a">${fmt(e.amt)}</span></li>`}).join(""):'<li class="sp-empty">Chưa có khoản nào.</li>';
+ $("sp-fab").hidden=S.m.length<1;
 }
-function msg(t){$("sp-msg").textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$("sp-msg").textContent="",3500)}
-async function copy(text,ok){try{await navigator.clipboard.writeText(text);msg(ok)}catch(_){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");msg(ok)}catch(__){msg("Không sao chép được, hãy chép tay.")}ta.remove()}}
-$("sp-mform").addEventListener("submit",ev=>{ev.preventDefault();const n=$("sp-mname").value.trim();if(!n)return;if(S.m.includes(n)){msg("Tên này đã có rồi.");return}S.m.push(n);among&&among.add(n);$("sp-mname").value="";save();render();$("sp-mname").focus()});
-$("sp-members").addEventListener("click",ev=>{const i=ev.target.dataset.rm;if(i==null)return;const m=S.m[i];if(S.e.some(e=>e.payer===m||e.among.includes(m))){msg(`${m} đang có trong khoản chi, xoá các khoản đó trước.`);return}S.m.splice(i,1);save();render()});
-$("sp-among").addEventListener("change",ev=>{const i=ev.target.dataset.am;if(i==null)return;const m=S.m[i];ev.target.checked?among.add(m):among.delete(m)});
-$("sp-all").addEventListener("click",()=>{among=new Set(S.m);render()});
-$("sp-eform").addEventListener("submit",ev=>{ev.preventDefault();const err=$("sp-err");err.textContent="";
- const amt=Math.round(parseAmt($("sp-amt").value)),payer=$("sp-payer").value,list=S.m.filter(m=>among.has(m));
- if(S.m.length<1)return err.textContent="Thêm thành viên trước nhé.";
- if(!(amt>0))return err.textContent="Số tiền chưa đúng. Ví dụ: 450k, 1tr2, 85000.";
- if(!list.length)return err.textContent="Chọn ít nhất một người để chia.";
- S.e.push({desc:$("sp-desc").value.trim(),amt,payer,among:list});$("sp-desc").value="";$("sp-amt").value="";save();render();msg(`Đã thêm ${fmt(amt)}.`)});
-$("sp-list").addEventListener("click",ev=>{const i=ev.target.dataset.del;if(i==null)return;S.e.splice(i,1);save();render()});
-$("sp-copy").addEventListener("click",()=>{const{b,t}=calc();const tot=S.e.reduce((a,e)=>a+e.amt,0);
- const lines=["💸 Chia tiền Đà Lạt","Tổng chi: "+fmt(tot)+(S.m.length?` · ${fmt(tot/S.m.length)}/người nếu chia đều`:""),"",...S.e.map(e=>`• ${e.desc||"Khoản chi"}: ${fmt(e.amt)} (${e.payer} trả)`),"","Chuyển tiền:",...(t.length?t.map(([f,to,x])=>`→ ${f} chuyển ${to}: ${fmt(x)}`):["Không ai nợ ai."])];
- copy(lines.join("\n"),"Đã sao chép, dán vào Zalo/Messenger là xong.")});
+let toastT;
+function toast(t,undo){const el=$("sp-toast"),btn=el.querySelector("button");el.querySelector("span").textContent=t;btn.hidden=!undo;btn.onclick=()=>{undo&&undo();el.hidden=true};el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,undo?5000:2600)}
+$("sp-addm").onclick=()=>{const f=$("sp-mform");f.hidden=!f.hidden;if(!f.hidden)$("sp-mname").focus()};
+$("sp-mform").addEventListener("submit",ev=>{ev.preventDefault();const n=$("sp-mname").value.trim().replace(/\s+/g," ");if(!n)return;if(S.m.includes(n)){toast("Tên này có rồi.");return}S.m.push(n);$("sp-mname").value="";save();render();$("sp-mname").focus()});
+$("sp-avs").addEventListener("click",ev=>{const i=ev.target.dataset.m;if(i==null)return;const m=S.m[i];
+ if(S.e.some(e=>e.payer===m||e.among.includes(m))){toast(`${m} đang có trong khoản chi nên chưa xoá được.`);return}
+ const old=[...S.m];S.m.splice(i,1);save();render();toast(`Đã xoá ${m}.`,()=>{S.m=old;save();render()})});
+// sheet
+const sheet=$("sp-sheet");let editI=null;
+$("sp-cats").innerHTML=CATS.map(([k,ic,l],i)=>`<label><input type="radio" name="spcat" value="${k}"${i?"":" checked"}><span>${ic}<small>${l}</small></span></label>`).join("");
+$("sp-quick").innerHTML=[50,100,200,500].map(v=>`<button type="button" data-q="${v}">+${v}k</button>`).join("")+`<button type="button" data-q="0">Xoá số</button>`;
+const amtK=()=>{const v=+String($("sp-amt").value).replace(/[^\d]/g,"");return v||0};
+function prev(){const a=amtK()*1000,n=[...$("sp-among").querySelectorAll("input:checked")].length;$("sp-prev").textContent=a&&n?`${n} người · mỗi người ${fmt(a/n)}`:"";$("sp-all").textContent=n===S.m.length?"bỏ chọn hết":"cả nhóm"}
+function openSheet(i){
+ editI=i;const e=i==null?null:S.e[i];if(e&&e.type==="pay"){const old=S.e[i];S.e.splice(i,1);save();render();toast("Đã xoá lần trả nợ.",()=>{S.e.splice(i,0,old);save();render()});return}
+ $("sp-sh-t").textContent=e?"Sửa khoản chi":"Thêm khoản chi";$("sp-del").hidden=!e;$("sp-err").textContent="";
+ const lastPayer=e?e.payer:(S.e.length?S.e[S.e.length-1].payer:S.m[0]);
+ $("sp-payer").innerHTML=S.m.map(m=>`<label><input type="radio" name="sppay" value="${esc(m)}"${m===lastPayer?" checked":""}><span>${av(m)}<em>${esc(m)}</em></span></label>`).join("");
+ $("sp-among").innerHTML=S.m.map(m=>`<label><input type="checkbox" value="${esc(m)}"${!e||e.among.includes(m)?" checked":""}><span>${av(m)}<em>${esc(m)}</em></span></label>`).join("");
+ $("sp-amt").value=e?String(Math.round(e.amt/1000)):"";$("sp-desc").value=e?e.desc:"";
+ const ck=sheet.querySelector(`input[name=spcat][value="${e?e.cat||"khac":"an"}"]`);if(ck)ck.checked=true;
+ prev();sheet.showModal();if(!e)setTimeout(()=>$("sp-amt").focus(),60);
+}
+$("sp-fab").onclick=()=>{if(S.m.length<2){toast("Thêm ít nhất 2 người trước nhé.");$("sp-mform").hidden=false;$("sp-mname").focus();return}openSheet(null)};
+$("sp-list").addEventListener("click",ev=>{const li=ev.target.closest("li[data-i]");if(li)openSheet(+li.dataset.i)});
+$("sp-cancel").onclick=()=>sheet.close();
+sheet.addEventListener("click",ev=>{if(ev.target===sheet)sheet.close()});
+$("sp-amt").addEventListener("input",()=>{$("sp-amt").value=$("sp-amt").value.replace(/[^\d]/g,"").slice(0,7);prev()});
+$("sp-quick").addEventListener("click",ev=>{const q=ev.target.dataset.q;if(q==null)return;$("sp-amt").value=q==="0"?"":String(amtK()+ +q);prev()});
+$("sp-among").addEventListener("change",prev);
+$("sp-all").onclick=()=>{const bx=[...$("sp-among").querySelectorAll("input")],all=bx.every(x=>x.checked);bx.forEach(x=>x.checked=!all);prev()};
+$("sp-eform").addEventListener("submit",ev=>{ev.preventDefault();const err=$("sp-err");
+ const amt=amtK()*1000,payer=(sheet.querySelector("input[name=sppay]:checked")||{}).value,among=[...$("sp-among").querySelectorAll("input:checked")].map(x=>x.value),cat=(sheet.querySelector("input[name=spcat]:checked")||{}).value||"khac";
+ if(!amt)return err.textContent="Nhập số tiền trước nhé.";if(!payer)return err.textContent="Chọn người trả.";if(!among.length)return err.textContent="Chọn ít nhất 1 người để chia.";
+ const rec={desc:$("sp-desc").value.trim(),amt,payer,among,cat};
+ if(editI==null)S.e.push(rec);else S.e[editI]=rec;save();render();sheet.close();toast(editI==null?`Đã thêm ${fmt(amt)} ✓`:"Đã lưu thay đổi.")});
+$("sp-del").onclick=()=>{const i=editI,old=S.e[i];S.e.splice(i,1);save();render();sheet.close();toast("Đã xoá khoản chi.",()=>{S.e.splice(i,0,old);save();render()})};
+$("sp-settle").addEventListener("click",ev=>{const i=ev.target.dataset.paid;if(i==null)return;const[f,to,x]=$("sp-settle")._t[i];S.e.push({type:"pay",desc:"",amt:x,payer:f,among:[to]});save();render();toast(`Đã ghi ${f} trả ${to} ${fmt(x)}.`,()=>{S.e.pop();save();render()})});
+async function copy(text,ok){try{await navigator.clipboard.writeText(text);toast(ok)}catch(_){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(ok)}catch(__){toast("Không sao chép được.")}ta.remove()}}
+$("sp-copy").onclick=()=>{const{t}=calc(),sp=spend(),tot=sp.reduce((a,e)=>a+e.amt,0);
+ const txt=["💸 Chia tiền Đà Lạt",`Tổng: ${fmt(tot)}${S.m.length?` (~${fmt(tot/S.m.length)}/người)`:""}`,"",...sp.map(e=>`${catOf(e.cat)[1]} ${e.desc||catOf(e.cat)[2]}: ${fmt(e.amt)} – ${e.payer} trả`),"","👉 Cần chuyển:",...(t.length?t.map(([f,to,x])=>`• ${f} → ${to}: ${fmt(x)}`):["Không ai nợ ai 🎉"])].join("\n");
+ if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({text:txt}).catch(()=>{})}else copy(txt,"Đã sao chép, dán vào nhóm chat là xong.")};
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));
-$("sp-share").addEventListener("click",()=>{const u=location.href.split("#")[0]+"#chia="+enc(S);copy(u,"Đã sao chép link. Ai mở link sẽ thấy đúng dữ liệu này.")});
-$("sp-reset").addEventListener("click",ev=>{const b=ev.currentTarget;if(b.dataset.arm){S={m:[],e:[]};among=null;save();render();b.textContent="Xoá hết";delete b.dataset.arm;msg("Đã xoá.");return}b.dataset.arm=1;b.textContent="Bấm lần nữa để xoá";setTimeout(()=>{b.textContent="Xoá hết";delete b.dataset.arm},3000)});
+$("sp-share").onclick=()=>{const u=location.href.split("#")[0]+"#chia="+enc(S);if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({title:"Chia tiền Đà Lạt",url:u}).catch(()=>{})}else copy(u,"Đã sao chép link, gửi cho cả nhóm nhé.")};
+$("sp-reset").onclick=()=>{if(!S.m.length&&!S.e.length)return;const old=S;S={m:[],e:[]};save();render();toast("Đã xoá hết dữ liệu.",()=>{S=old;save();render()})};
 const h=location.hash.match(/^#chia=(.+)$/);
 if(h){try{const d=dec(h[1]);if(d&&Array.isArray(d.m)&&Array.isArray(d.e)){$("sp-import").hidden=false;
- $("sp-imp-yes").onclick=()=>{S=d;among=null;save();render();$("sp-import").hidden=true;history.replaceState(null,"","#chia-tien")};
- $("sp-imp-no").onclick=()=>{$("sp-import").hidden=true;history.replaceState(null,"","#chia-tien")};
+ const done=()=>{$("sp-import").hidden=true;history.replaceState(null,"","#chia-tien")};
+ $("sp-imp-yes").onclick=()=>{S=d;save();render();done()};$("sp-imp-no").onclick=done;
  setTimeout(()=>$("chia-tien").scrollIntoView(),300)}}catch(_){}}
 render();
 })();

@@ -431,7 +431,7 @@ section.s{padding:30px 0 6px}
   <div id="sp-cats" class="sp-cats" role="radiogroup" aria-label="Loại"></div>
   <label class="sp-amt"><input id="sp-amt" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="Số tiền (nghìn đồng)"><span>.000đ</span></label>
   <div class="sp-quick" id="sp-quick"></div>
-  <input id="sp-desc" class="sp-in" placeholder="Ghi chú (không bắt buộc)" maxlength="60" autocomplete="off">
+  <div class="sp-two"><input id="sp-desc" class="sp-in" placeholder="Ghi chú (không bắt buộc)" maxlength="60" autocomplete="off"><input id="sp-date" class="sp-in" type="date" aria-label="Ngày"></div>
   <div class="sp-lbl">Ai trả?</div>
   <div id="sp-payer" class="sp-pick" role="radiogroup" aria-label="Người trả"></div>
   <div class="sp-lbl">Chia cho <button type="button" class="link" id="sp-all">cả nhóm</button></div>
@@ -452,7 +452,8 @@ section.s{padding:30px 0 6px}
 .sp-hero .r{text-align:right}.sp-hero .r b{font-size:16px}
 .sp-people{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
 .sp-avs{display:flex;flex-wrap:wrap;gap:8px}
-.sp-av{--h:150;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:hsl(var(--h) 65% 55%);color:#fff;font:700 15px "Lexend",sans-serif;flex:none;position:relative}
+.sp-av{--h:150;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:hsl(var(--h) 80% 88%);font-size:22px;line-height:1;flex:none;position:relative}
+.sp-pick span .sp-av{font-size:26px}
 .sp-avs .sp-av button{position:absolute;inset:0;border-radius:50%;background:none;border:0;cursor:pointer}
 .sp-addm{width:38px;height:38px;border-radius:50%;border:2px dashed #f4efe299;background:none;color:#f4efe2;font-size:20px;cursor:pointer}
 .sp-mform{display:flex;gap:8px;margin-top:12px}
@@ -511,6 +512,8 @@ section.s{padding:30px 0 6px}
 .sp-quick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .sp-quick button{font:600 13px "Lexend",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 11px;cursor:pointer}
 .sp-in{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.sp-two{display:flex;gap:8px}.sp-two #sp-desc{flex:1;min-width:0}.sp-two #sp-date{flex:none;width:9.6em}
+.sp-day{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mut);padding:12px 4px 4px;border:0!important;cursor:default!important}.sp-day:hover{background:none!important}.sp-day:first-child{padding-top:0}
 .sp-lbl{font-size:14px;font-weight:600;display:flex;gap:10px;align-items:baseline}
 .sp-lbl .link{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;font:500 13px "Lexend",sans-serif;cursor:pointer}
 .sp-pick{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px}
@@ -536,6 +539,7 @@ section.s{padding:30px 0 6px}
 (()=>{
 const KEY="dalat-chia-tien-v1",$=id=>document.getElementById(id);
 const CATS=[["an","🍜","Ăn"],["uong","☕","Uống"],["nhau","🍻","Nhậu"],["xe","🛵","Đi lại"],["phong","🏨","Phòng"],["ve","🎟️","Vé"],["mua","🛍️","Mua sắm"],["khac","💸","Khác"]];
+const ANIM=["🐶","🐱","🐰","🦊","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🐧","🐤","🦄","🐹","🐻","🐙","🦉","🐳","🦔","🐢","🦦","🐥"];
 const catOf=k=>CATS.find(c=>c[0]===k)||CATS[7];
 let S={m:[],e:[]};
 try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&Array.isArray(t.m)&&Array.isArray(t.e))S=t}catch(_){}
@@ -544,8 +548,12 @@ const fmt=n=>Math.round(n).toLocaleString("vi-VN")+"đ";
 const short=n=>{n=Math.round(n);return n>=1e6?(n/1e6).toFixed(n%1e6?1:0).replace(".",",")+"tr":n>=1e3?Math.round(n/1e3)+"k":n+"đ"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
-const ini=s=>{const w=s.trim().split(/\s+/);return (w.length>1?w[0][0]+w[w.length-1][0]:s.slice(0,2)).toUpperCase()};
-const av=m=>`<span class="sp-av" style="--h:${hue(m)}">${esc(ini(m))}</span>`;
+const ani=m=>(S.a&&S.a[m])||ANIM[hue(m)%ANIM.length];
+function pickAnimal(){const used=new Set(S.m.map(ani));const free=ANIM.filter(x=>!used.has(x));const pool=free.length?free:ANIM;return pool[Math.floor(Math.random()*pool.length)]}
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const DOW=["CN","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"];
+const dayLbl=s=>{if(!s)return"Chưa ghi ngày";const[y,mo,d]=s.split("-").map(Number);const dt=new Date(y,mo-1,d);return (s===today()?"Hôm nay · ":"")+DOW[dt.getDay()]+", "+d+"/"+mo};
+const av=m=>`<span class="sp-av" style="--h:${hue(m)}" title="${esc(m)}">${ani(m)}</span>`;
 function shares(e){const n=e.among.length,base=Math.floor(e.amt/n);let r=e.amt-base*n;return e.among.map(()=>base+(r-->0?1:0))}
 function calc(){
  const b={};S.m.forEach(m=>b[m]={paid:0,owe:0});
@@ -559,20 +567,20 @@ const spend=()=>S.e.filter(e=>e.type!=="pay");
 function render(){
  const tot=spend().reduce((a,e)=>a+e.amt,0);
  $("sp-total").textContent=fmt(tot);$("sp-avg").textContent=S.m.length?fmt(tot/S.m.length)+"/người":"—";
- $("sp-avs").innerHTML=S.m.map((m,i)=>`<span class="sp-av" style="--h:${hue(m)}" title="${esc(m)}">${esc(ini(m))}<button type="button" data-m="${i}" aria-label="${esc(m)}"></button></span>`).join("");
+ $("sp-avs").innerHTML=S.m.map((m,i)=>`<span class="sp-av" style="--h:${hue(m)}" title="${esc(m)}">${ani(m)}<button type="button" data-m="${i}" aria-label="${esc(m)}"></button></span>`).join("");
  $("sp-hint").textContent=!S.m.length?"Bấm ＋ để thêm người đi cùng, bắt đầu từ chính bạn.":S.m.length<2?"Thêm ít nhất 2 người để chia.":!S.e.length?"Ổn rồi! Bấm “Thêm khoản chi” mỗi khi có người trả tiền.":"";
  if(S.m.length<2)$("sp-mform").hidden=false;
  const{b,t}=calc();
  $("sp-settle").innerHTML=t.length?t.map(([f,to,x],i)=>`<li>${av(f)}<div class="mid"><b>${fmt(x)}</b>${esc(f)} <span class="arrow">→</span> ${esc(to)}</div>${av(to)}<button type="button" data-paid="${i}">Đã trả ✓</button></li>`).join(""):`<li class="sp-empty">${spend().length?"Xong hết rồi, không ai nợ ai 🎉":"Chưa có gì để chia."}</li>`;
  $("sp-settle")._t=t;
  $("sp-bal").innerHTML=S.m.length?S.m.map(m=>{const d=b[m].paid-b[m].owe;return`<div>${av(m)}<span class="nm">${esc(m)}<small>Đã trả ${short(b[m].paid)} · phần mình ${short(b[m].owe)}</small></span><span class="v ${d>0?"pos":d<0?"neg":""}">${d>0?"nhận "+fmt(d):d<0?"trả "+fmt(-d):"huề"}</span></div>`}).join(""):'<p class="sp-empty">Chưa có thành viên.</p>';
- $("sp-list").innerHTML=S.e.length?S.e.map((e,i)=>[e,i]).reverse().map(([e,i])=>{const c=e.type==="pay"?["","✅",""]:catOf(e.cat);const sub=e.type==="pay"?`${esc(e.payer)} đã chuyển cho ${esc(e.among[0])}`:`${esc(e.payer)} trả · ${e.among.length===S.m.length?"cả nhóm":e.among.length+" người"} · ${short(e.amt/e.among.length)}/người`;return`<li data-i="${i}"><span class="ic">${c[1]}</span><span class="d"><b>${esc(e.desc||(e.type==="pay"?"Trả nợ":c[2]))}</b><small>${sub}</small></span><span class="a">${fmt(e.amt)}</span></li>`}).join(""):'<li class="sp-empty">Chưa có khoản nào.</li>';
+ $("sp-list").innerHTML=S.e.length?S.e.map((e,i)=>[e,i]).sort((x,y)=>(y[0].d||"").localeCompare(x[0].d||"")||y[1]-x[1]).map(([e,i],k,arr)=>{const nd=k===0||(arr[k-1][0].d||"")!==(e.d||"");const dsum=arr.filter(([x])=>(x.d||"")===(e.d||"")&&x.type!=="pay").reduce((a,[x])=>a+x.amt,0);const head=nd?`<li class="sp-day"><span>${dayLbl(e.d)}</span><span>${dsum?fmt(dsum):""}</span></li>`:"";const c=e.type==="pay"?["","✅",""]:catOf(e.cat);const sub=e.type==="pay"?`${esc(e.payer)} đã chuyển cho ${esc(e.among[0])}`:`${esc(e.payer)} trả · ${e.among.length===S.m.length?"cả nhóm":e.among.length+" người"} · ${short(e.amt/e.among.length)}/người`;return head+`<li data-i="${i}"><span class="ic">${c[1]}</span><span class="d"><b>${esc(e.desc||(e.type==="pay"?"Trả nợ":c[2]))}</b><small>${sub}</small></span><span class="a">${fmt(e.amt)}</span></li>`}).join(""):'<li class="sp-empty">Chưa có khoản nào.</li>';
  $("sp-fab").hidden=S.m.length<1;
 }
 let toastT;
 function toast(t,undo){const el=$("sp-toast"),btn=el.querySelector("button");el.querySelector("span").textContent=t;btn.hidden=!undo;btn.onclick=()=>{undo&&undo();el.hidden=true};el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,undo?5000:2600)}
 $("sp-addm").onclick=()=>{const f=$("sp-mform");f.hidden=!f.hidden;if(!f.hidden)$("sp-mname").focus()};
-$("sp-mform").addEventListener("submit",ev=>{ev.preventDefault();const n=$("sp-mname").value.trim().replace(/\s+/g," ");if(!n)return;if(S.m.includes(n)){toast("Tên này có rồi.");return}S.m.push(n);$("sp-mname").value="";save();render();$("sp-mname").focus()});
+$("sp-mform").addEventListener("submit",ev=>{ev.preventDefault();const n=$("sp-mname").value.trim().replace(/\s+/g," ");if(!n)return;if(S.m.includes(n)){toast("Tên này có rồi.");return}(S.a=S.a||{})[n]=pickAnimal();S.m.push(n);$("sp-mname").value="";save();render();$("sp-mname").focus()});
 $("sp-avs").addEventListener("click",ev=>{const i=ev.target.dataset.m;if(i==null)return;const m=S.m[i];
  if(S.e.some(e=>e.payer===m||e.among.includes(m))){toast(`${m} đang có trong khoản chi nên chưa xoá được.`);return}
  const old=[...S.m];S.m.splice(i,1);save();render();toast(`Đã xoá ${m}.`,()=>{S.m=old;save();render()})});
@@ -588,7 +596,7 @@ function openSheet(i){
  const lastPayer=e?e.payer:(S.e.length?S.e[S.e.length-1].payer:S.m[0]);
  $("sp-payer").innerHTML=S.m.map(m=>`<label><input type="radio" name="sppay" value="${esc(m)}"${m===lastPayer?" checked":""}><span>${av(m)}<em>${esc(m)}</em></span></label>`).join("");
  $("sp-among").innerHTML=S.m.map(m=>`<label><input type="checkbox" value="${esc(m)}"${!e||e.among.includes(m)?" checked":""}><span>${av(m)}<em>${esc(m)}</em></span></label>`).join("");
- $("sp-amt").value=e?String(Math.round(e.amt/1000)):"";$("sp-desc").value=e?e.desc:"";
+ $("sp-amt").value=e?String(Math.round(e.amt/1000)):"";$("sp-date").value=e?(e.d||""):(S.e.length&&S.e[S.e.length-1].d)||today();$("sp-desc").value=e?e.desc:"";
  const ck=sheet.querySelector(`input[name=spcat][value="${e?e.cat||"khac":"an"}"]`);if(ck)ck.checked=true;
  prev();sheet.showModal();if(!e)setTimeout(()=>$("sp-amt").focus(),60);
 }
@@ -603,13 +611,13 @@ $("sp-all").onclick=()=>{const bx=[...$("sp-among").querySelectorAll("input")],a
 $("sp-eform").addEventListener("submit",ev=>{ev.preventDefault();const err=$("sp-err");
  const amt=amtK()*1000,payer=(sheet.querySelector("input[name=sppay]:checked")||{}).value,among=[...$("sp-among").querySelectorAll("input:checked")].map(x=>x.value),cat=(sheet.querySelector("input[name=spcat]:checked")||{}).value||"khac";
  if(!amt)return err.textContent="Nhập số tiền trước nhé.";if(!payer)return err.textContent="Chọn người trả.";if(!among.length)return err.textContent="Chọn ít nhất 1 người để chia.";
- const rec={desc:$("sp-desc").value.trim(),amt,payer,among,cat};
+ const rec={desc:$("sp-desc").value.trim(),amt,payer,among,cat,d:$("sp-date").value||""};
  if(editI==null)S.e.push(rec);else S.e[editI]=rec;save();render();sheet.close();toast(editI==null?`Đã thêm ${fmt(amt)} ✓`:"Đã lưu thay đổi.")});
 $("sp-del").onclick=()=>{const i=editI,old=S.e[i];S.e.splice(i,1);save();render();sheet.close();toast("Đã xoá khoản chi.",()=>{S.e.splice(i,0,old);save();render()})};
-$("sp-settle").addEventListener("click",ev=>{const i=ev.target.dataset.paid;if(i==null)return;const[f,to,x]=$("sp-settle")._t[i];S.e.push({type:"pay",desc:"",amt:x,payer:f,among:[to]});save();render();toast(`Đã ghi ${f} trả ${to} ${fmt(x)}.`,()=>{S.e.pop();save();render()})});
+$("sp-settle").addEventListener("click",ev=>{const i=ev.target.dataset.paid;if(i==null)return;const[f,to,x]=$("sp-settle")._t[i];S.e.push({type:"pay",desc:"",amt:x,payer:f,among:[to],d:today()});save();render();toast(`Đã ghi ${f} trả ${to} ${fmt(x)}.`,()=>{S.e.pop();save();render()})});
 async function copy(text,ok){try{await navigator.clipboard.writeText(text);toast(ok)}catch(_){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(ok)}catch(__){toast("Không sao chép được.")}ta.remove()}}
 $("sp-copy").onclick=()=>{const{t}=calc(),sp=spend(),tot=sp.reduce((a,e)=>a+e.amt,0);
- const txt=["💸 Chia tiền Đà Lạt",`Tổng: ${fmt(tot)}${S.m.length?` (~${fmt(tot/S.m.length)}/người)`:""}`,"",...sp.map(e=>`${catOf(e.cat)[1]} ${e.desc||catOf(e.cat)[2]}: ${fmt(e.amt)} – ${e.payer} trả`),"","👉 Cần chuyển:",...(t.length?t.map(([f,to,x])=>`• ${f} → ${to}: ${fmt(x)}`):["Không ai nợ ai 🎉"])].join("\n");
+ const txt=["💸 Chia tiền Đà Lạt",`Tổng: ${fmt(tot)}${S.m.length?` (~${fmt(tot/S.m.length)}/người)`:""}`,"",...[...sp].sort((x,y)=>(x.d||"").localeCompare(y.d||"")).flatMap((e,k,a)=>[...(k===0||(a[k-1].d||"")!==(e.d||"")?[`📅 ${dayLbl(e.d).replace("Hôm nay · ","")}`]:[]),`${catOf(e.cat)[1]} ${e.desc||catOf(e.cat)[2]}: ${fmt(e.amt)} – ${e.payer} trả`]),"","👉 Cần chuyển:",...(t.length?t.map(([f,to,x])=>`• ${f} → ${to}: ${fmt(x)}`):["Không ai nợ ai 🎉"])].join("\n");
  if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({text:txt}).catch(()=>{})}else copy(txt,"Đã sao chép, dán vào nhóm chat là xong.")};
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));

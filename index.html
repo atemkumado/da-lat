@@ -413,7 +413,7 @@ section.s{padding:30px 0 6px}
 <div class="sp2">
  <div class="sp-hero">
   <div class="sp-hero-top"><div><small>Tổng đã chi</small><strong id="sp-total">0đ</strong></div><div class="r"><small>Trung bình</small><b id="sp-avg">0đ/người</b></div></div>
-  <div class="sp-people"><div id="sp-avs" class="sp-avs"></div><button type="button" class="sp-addm" id="sp-addm" aria-label="Thêm thành viên">＋</button></div>
+  <div class="sp-people"><div id="sp-avs" class="sp-avs"></div><button type="button" class="sp-addm" id="sp-addm" aria-label="Thêm thành viên" title="Thêm thành viên"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9.5" cy="8" r="3.6" fill="currentColor"/><path d="M2.8 19.5a6.7 6.7 0 0 1 13.4 0z" fill="currentColor"/><path d="M19 7v7M15.5 10.5h7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button></div>
   <form id="sp-mform" class="sp-mform" hidden><input id="sp-mname" placeholder="Tên thành viên" maxlength="20" autocomplete="off" enterkeyhint="done"><button type="submit">Thêm</button></form>
   <p id="sp-hint" class="sp-hint"></p>
  </div>
@@ -422,7 +422,7 @@ section.s{padding:30px 0 6px}
  <div class="sp-block"><h3>Các khoản đã chi</h3><ul id="sp-list" class="sp-list"></ul></div>
  <div class="sp-tools"><button type="button" id="sp-copy">📋 Gửi kết quả</button><button type="button" id="sp-share">🔗 Link cho nhóm</button><button type="button" class="ghost" id="sp-reset">Làm lại từ đầu</button></div>
 </div>
-<button type="button" class="sp-fab" id="sp-fab">＋ Thêm khoản chi</button>
+<button type="button" class="sp-fab" id="sp-fab" aria-label="Thêm khoản chi" title="Thêm khoản chi"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 2.8h11a1.5 1.5 0 0 1 1.5 1.5v9.2a6.2 6.2 0 0 0-5.6 8.3l-1.3-.9-2 1.3-2-1.3-2 1.3V4.3A1.5 1.5 0 0 1 5 2.8z" fill="currentColor"/><path d="M7 7.5h7M7 11h5" stroke="#f5b301" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="18" r="4.6" fill="#fff"/><path d="M18 15.6v4.8M15.6 18h4.8" stroke="#1d4130" stroke-width="2" stroke-linecap="round"/></svg></button>
 </div></section>
 <dialog id="sp-sheet" class="sp-sheet" aria-labelledby="sp-sh-t">
  <form id="sp-eform" method="dialog">
@@ -455,7 +455,7 @@ section.s{padding:30px 0 6px}
 .sp-av{--h:150;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:hsl(var(--h) 80% 88%);font-size:22px;line-height:1;flex:none;position:relative}
 .sp-pick span .sp-av{font-size:26px}
 .sp-avs .sp-av button{position:absolute;inset:0;border-radius:50%;background:none;border:0;cursor:pointer}
-.sp-addm{width:38px;height:38px;border-radius:50%;border:2px dashed #f4efe299;background:none;color:#f4efe2;font-size:20px;cursor:pointer}
+.sp-addm{width:38px;height:38px;border-radius:50%;border:0;background:#ff8fab;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px #0003;padding:0}.sp-addm:active{transform:scale(.92)}
 .sp-mform{display:flex;gap:8px;margin-top:12px}
 .sp-mform input{flex:1;min-width:0;font:inherit;padding:11px 14px;border-radius:12px;border:0;background:#ffffff;color:#15231a}
 .sp-mform button,.sp-tools button,.sp-banner button,.sp-actions button,.sp-fab{font:600 15px "Lexend",sans-serif;border:0;border-radius:14px;padding:11px 16px;cursor:pointer}
@@ -488,7 +488,7 @@ section.s{padding:30px 0 6px}
 .sp-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .sp-tools button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .sp-tools button.ghost{background:none;color:var(--mut);border-color:transparent;margin-left:auto}
-.sp-fab{position:sticky;bottom:84px;display:block;margin:18px auto 0;background:var(--sun);color:#1d4130;font-size:17px;padding:15px 26px;border-radius:999px;box-shadow:0 8px 24px #0004;z-index:5}
+.sp-fab{position:sticky;bottom:84px;display:grid!important;place-items:center;width:62px;height:62px;padding:0!important;margin:18px 4px 0 auto;background:var(--sun);color:#1d4130;border-radius:50%!important;box-shadow:0 8px 24px #0004;z-index:5}.sp-fab:active{transform:scale(.92)}.sp-fab[hidden]{display:none!important}
 .sp-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--sun);color:#251a00;border-radius:16px;padding:12px 14px;margin-bottom:14px}
 .sp-banner[hidden]{display:none}
 .sp-banner span{flex:1 1 200px}
@@ -568,7 +568,7 @@ function render(){
  const tot=spend().reduce((a,e)=>a+e.amt,0);
  $("sp-total").textContent=fmt(tot);$("sp-avg").textContent=S.m.length?fmt(tot/S.m.length)+"/người":"—";
  $("sp-avs").innerHTML=S.m.map((m,i)=>`<span class="sp-av" style="--h:${hue(m)}" title="${esc(m)}">${ani(m)}<button type="button" data-m="${i}" aria-label="${esc(m)}"></button></span>`).join("");
- $("sp-hint").textContent=!S.m.length?"Bấm ＋ để thêm người đi cùng, bắt đầu từ chính bạn.":S.m.length<2?"Thêm ít nhất 2 người để chia.":!S.e.length?"Ổn rồi! Bấm “Thêm khoản chi” mỗi khi có người trả tiền.":"";
+ $("sp-hint").textContent=!S.m.length?"Bấm nút hồng để thêm người đi cùng, bắt đầu từ chính bạn.":S.m.length<2?"Thêm ít nhất 2 người để chia.":!S.e.length?"Ổn rồi! Có ai trả tiền thì bấm nút vàng hình hoá đơn ở góc dưới.":"";
  if(S.m.length<2)$("sp-mform").hidden=false;
  const{b,t}=calc();
  $("sp-settle").innerHTML=t.length?t.map(([f,to,x],i)=>`<li>${av(f)}<div class="mid"><b>${fmt(x)}</b>${esc(f)} <span class="arrow">→</span> ${esc(to)}</div>${av(to)}<button type="button" data-paid="${i}">Đã trả ✓</button></li>`).join(""):`<li class="sp-empty">${spend().length?"Xong hết rồi, không ai nợ ai 🎉":"Chưa có gì để chia."}</li>`;

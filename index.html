@@ -415,7 +415,7 @@ section.s{padding:30px 0 6px}
   <div class="sp-hero-top"><div><small>Tổng đã chi</small><strong id="sp-total">0đ</strong></div><div class="r"><small>Trung bình</small><b id="sp-avg">0đ/người</b></div></div>
   <div class="sp-people"><div id="sp-avs" class="sp-avs"></div><button type="button" class="sp-addm" id="sp-addm" aria-label="Thêm thành viên" title="Thêm thành viên"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9.5" cy="8" r="3.6" fill="currentColor"/><path d="M2.8 19.5a6.7 6.7 0 0 1 13.4 0z" fill="currentColor"/><path d="M19 7v7M15.5 10.5h7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button></div>
   <form id="sp-mform" class="sp-mform" hidden><input id="sp-mname" placeholder="Tên thành viên" maxlength="20" autocomplete="off" enterkeyhint="done"><button type="submit">Thêm</button></form>
-  <p id="sp-hint" class="sp-hint"></p>
+  <p id="sp-hint" class="sp-hint"></p><p id="sp-sync" class="sp-sync"></p>
  </div>
  <div class="sp-block"><h3>Ai chuyển cho ai</h3><ul id="sp-settle" class="sp-settle"></ul></div>
  <div class="sp-block"><h3>Từng người</h3><div id="sp-bal" class="sp-bal"></div></div>
@@ -460,6 +460,7 @@ section.s{padding:30px 0 6px}
 .sp-mform input{flex:1;min-width:0;font:inherit;padding:11px 14px;border-radius:12px;border:0;background:#ffffff;color:#15231a}
 .sp-mform button,.sp-tools button,.sp-banner button,.sp-actions button,.sp-fab{font:600 15px "Lexend",sans-serif;border:0;border-radius:14px;padding:11px 16px;cursor:pointer}
 .sp-mform button{background:var(--sun);color:#1d4130}
+.sp-sync{margin:10px 0 0;font-size:12px;opacity:.75}.sp-sync:empty{display:none}.sp-sync.bad{color:#ffb4a3;opacity:1}
 .sp-hint{margin:10px 0 0;font-size:14px;opacity:.85}.sp-hint:empty{display:none}
 .sp-block{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 10px}
 .sp-block h3{font:700 18px "Fraunces",serif;margin:0 0 10px}
@@ -535,15 +536,16 @@ section.s{padding:30px 0 6px}
 .sp-toast button{background:none;border:0;color:var(--sun);font:700 14px "Lexend",sans-serif;cursor:pointer}
 .sp-toast button[hidden]{display:none}
 </style>
-<script id="splitjs">
-(()=>{
-const KEY="dalat-chia-tien-v1",$=id=>document.getElementById(id);
+<script type="module" id="splitjs">
+const FB_CONFIG={"apiKey": "AIzaSyDda6-wiWq4ExKF2UzxYlM5L6fvfvcAKDU", "authDomain": "dalat-chia-tien.firebaseapp.com", "projectId": "dalat-chia-tien", "storageBucket": "dalat-chia-tien.firebasestorage.app", "messagingSenderId": "336584757402", "appId": "1:336584757402:web:5dc4ccbedc4444a276cf23"};
+const V="10.12.2",G=`https://www.gstatic.com/firebasejs/${V}/`;
+const KEY="dalat-chia-tien-v1",BOOK="dalat-so",CACHE="dalat-so-cache-",$=id=>document.getElementById(id);
 const CATS=[["an","🍜","Ăn"],["uong","☕","Uống"],["nhau","🍻","Nhậu"],["xe","🛵","Đi lại"],["phong","🏨","Phòng"],["ve","🎟️","Vé"],["mua","🛍️","Mua sắm"],["khac","💸","Khác"]];
 const ANIM=["🐶","🐱","🐰","🦊","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🐧","🐤","🦄","🐹","🐻","🐙","🦉","🐳","🦔","🐢","🦦","🐥"];
 const catOf=k=>CATS.find(c=>c[0]===k)||CATS[7];
-let S={m:[],e:[]};
-try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&Array.isArray(t.m)&&Array.isArray(t.e))S=t}catch(_){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+const ls={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
+const rid=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")};
+let S={m:[],a:{},e:[]};let book=null,fs=null,api=null,mode="local";
 const fmt=n=>Math.round(n).toLocaleString("vi-VN")+"đ";
 const short=n=>{n=Math.round(n);return n>=1e6?(n/1e6).toFixed(n%1e6?1:0).replace(".",",")+"tr":n>=1e3?Math.round(n/1e3)+"k":n+"đ"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -564,6 +566,49 @@ function calc(){
  return{b,t};
 }
 const spend=()=>S.e.filter(e=>e.type!=="pay");
+const byId=id=>S.e.find(e=>e.id===id);
+
+/* ---------- storage: cloud (Firestore) with local fallback ---------- */
+function setSync(t,cls){const el=$("sp-sync");if(!el)return;el.textContent=t;el.className="sp-sync "+(cls||"")}
+function saveLocal(){if(mode==="local")ls.set(KEY,JSON.stringify(S));else if(book)ls.set(CACHE+book,JSON.stringify(S))}
+async function loadFirebase(){
+ if(!FB_CONFIG||!FB_CONFIG.projectId)throw new Error("no config");
+ const[appM,fsM]=await Promise.all([import(G+"firebase-app.js"),import(G+"firebase-firestore.js")]);
+ const app=appM.initializeApp(FB_CONFIG);
+ try{fs=fsM.initializeFirestore(app,{localCache:fsM.persistentLocalCache({tabManager:fsM.persistentMultipleTabManager()})})}catch(_){fs=fsM.getFirestore(app)}
+ api=fsM;
+}
+let unsub=[];
+function listen(id){
+ unsub.forEach(f=>f());unsub=[];book=id;ls.set(BOOK,id);
+ const c=ls.get(CACHE+id);if(c){try{S=JSON.parse(c)}catch(_){}}else S={m:[],a:{},e:[]};render();
+ const tref=api.doc(fs,"trips",id);
+ setSync("Đang tải…");
+ unsub.push(api.onSnapshot(tref,{includeMetadataChanges:true},snap=>{const d=snap.data()||{};S.m=Array.isArray(d.m)?d.m:[];S.a=d.a||{};status(snap);saveLocal();render()},err=>{setSync("Lỗi kết nối: "+err.code,"bad")}));
+ unsub.push(api.onSnapshot(api.collection(tref,"e"),{includeMetadataChanges:true},snap=>{S.e=snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.c||0)-(b.c||0));status(snap);saveLocal();render()},err=>{setSync("Lỗi kết nối: "+err.code,"bad")}));
+}
+function status(snap){const m=snap.metadata;setSync(m.hasPendingWrites?"Đang lưu…":m.fromCache?(navigator.onLine?"Đang đồng bộ…":"Ngoại tuyến · sẽ tự lưu khi có mạng"):"☁️ Đã đồng bộ","ok")}
+async function newBook(seed){
+ const id=rid(12);
+ if(mode==="cloud"){
+  const tref=api.doc(fs,"trips",id);
+  await api.setDoc(tref,{m:seed?seed.m:[],a:seed?seed.a||{}:{},t:api.serverTimestamp()});
+  if(seed&&seed.e&&seed.e.length){const b=api.writeBatch(fs);seed.e.forEach((e,i)=>{const{ id:_,...r}=e;b.set(api.doc(tref,"e",e.id||rid(10)),{...r,c:r.c||Date.now()+i})});await b.commit()}
+  listen(id);
+ }
+ return id;
+}
+async function ensureBook(){if(mode==="cloud"&&!book)await newBook()}
+const op={
+ async addMember(n,emoji){if(mode==="local")return;if(!book){await newBook({m:S.m,a:S.a,e:S.e});return}await api.setDoc(api.doc(fs,"trips",book),{m:api.arrayUnion(n),a:{[n]:emoji}},{merge:true})},
+ async setMembers(list){if(mode==="local"){S.m=list;return}await api.setDoc(api.doc(fs,"trips",book),{m:list},{merge:true})},
+ async putExp(e){if(mode==="local"){const i=S.e.findIndex(x=>x.id===e.id);i<0?S.e.push(e):S.e[i]=e;return}await ensureBook();const{id,...r}=e;await api.setDoc(api.doc(fs,"trips",book,"e",id),r)},
+ async delExp(id){if(mode==="local"){S.e=S.e.filter(x=>x.id!==id);return}await api.deleteDoc(api.doc(fs,"trips",book,"e",id))}
+};
+async function run(p){try{await p}catch(err){console.error(err);toast("Chưa lưu được: "+(err.code||err.message))}if(mode==="local")saveLocal();render()}
+function write(fn){const p=fn();if(mode==="cloud"){render();p.catch(err=>{console.error(err);toast("Chưa lưu được: "+(err.code||err.message))})}else run(p)}
+
+/* ---------- render ---------- */
 function render(){
  const tot=spend().reduce((a,e)=>a+e.amt,0);
  $("sp-total").textContent=fmt(tot);$("sp-avg").textContent=S.m.length?fmt(tot/S.m.length)+"/người":"—";
@@ -574,34 +619,43 @@ function render(){
  $("sp-settle").innerHTML=t.length?t.map(([f,to,x],i)=>`<li>${av(f)}<div class="mid"><b>${fmt(x)}</b>${esc(f)} <span class="arrow">→</span> ${esc(to)}</div>${av(to)}<button type="button" data-paid="${i}">Đã trả ✓</button></li>`).join(""):`<li class="sp-empty">${spend().length?"Xong hết rồi, không ai nợ ai 🎉":"Chưa có gì để chia."}</li>`;
  $("sp-settle")._t=t;
  $("sp-bal").innerHTML=S.m.length?S.m.map(m=>{const d=b[m].paid-b[m].owe;return`<div>${av(m)}<span class="nm">${esc(m)}<small>Đã trả ${short(b[m].paid)} · phần mình ${short(b[m].owe)}</small></span><span class="v ${d>0?"pos":d<0?"neg":""}">${d>0?"nhận "+fmt(d):d<0?"trả "+fmt(-d):"huề"}</span></div>`}).join(""):'<p class="sp-empty">Chưa có thành viên.</p>';
- $("sp-list").innerHTML=S.e.length?S.e.map((e,i)=>[e,i]).sort((x,y)=>(y[0].d||"").localeCompare(x[0].d||"")||y[1]-x[1]).map(([e,i],k,arr)=>{const nd=k===0||(arr[k-1][0].d||"")!==(e.d||"");const dsum=arr.filter(([x])=>(x.d||"")===(e.d||"")&&x.type!=="pay").reduce((a,[x])=>a+x.amt,0);const head=nd?`<li class="sp-day"><span>${dayLbl(e.d)}</span><span>${dsum?fmt(dsum):""}</span></li>`:"";const c=e.type==="pay"?["","✅",""]:catOf(e.cat);const sub=e.type==="pay"?`${esc(e.payer)} đã chuyển cho ${esc(e.among[0])}`:`${esc(e.payer)} trả · ${e.among.length===S.m.length?"cả nhóm":e.among.length+" người"} · ${short(e.amt/e.among.length)}/người`;return head+`<li data-i="${i}"><span class="ic">${c[1]}</span><span class="d"><b>${esc(e.desc||(e.type==="pay"?"Trả nợ":c[2]))}</b><small>${sub}</small></span><span class="a">${fmt(e.amt)}</span></li>`}).join(""):'<li class="sp-empty">Chưa có khoản nào.</li>';
+ const arr=[...S.e].sort((x,y)=>(y.d||"").localeCompare(x.d||"")||(y.c||0)-(x.c||0));
+ $("sp-list").innerHTML=arr.length?arr.map((e,k)=>{const nd=k===0||(arr[k-1].d||"")!==(e.d||"");const dsum=arr.filter(x=>(x.d||"")===(e.d||"")&&x.type!=="pay").reduce((a,x)=>a+x.amt,0);const head=nd?`<li class="sp-day"><span>${dayLbl(e.d)}</span><span>${dsum?fmt(dsum):""}</span></li>`:"";const c=e.type==="pay"?["","✅",""]:catOf(e.cat);const sub=e.type==="pay"?`${esc(e.payer)} đã chuyển cho ${esc(e.among[0])}`:`${esc(e.payer)} trả · ${e.among.length===S.m.length?"cả nhóm":e.among.length+" người"} · ${short(e.amt/e.among.length)}/người`;return head+`<li data-id="${esc(e.id)}"><span class="ic">${c[1]}</span><span class="d"><b>${esc(e.desc||(e.type==="pay"?"Trả nợ":c[2]))}</b><small>${sub}</small></span><span class="a">${fmt(e.amt)}</span></li>`}).join(""):'<li class="sp-empty">Chưa có khoản nào.</li>';
  $("sp-fab").hidden=S.m.length<1;
+ $("sp-reset").textContent=mode==="cloud"?"Tạo sổ mới":"Làm lại từ đầu";
 }
 let toastT;
 function toast(t,undo){const el=$("sp-toast"),btn=el.querySelector("button");el.querySelector("span").textContent=t;btn.hidden=!undo;btn.onclick=()=>{undo&&undo();el.hidden=true};el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,undo?5000:2600)}
+
+/* ---------- members ---------- */
 $("sp-addm").onclick=()=>{const f=$("sp-mform");f.hidden=!f.hidden;if(!f.hidden)$("sp-mname").focus()};
-$("sp-mform").addEventListener("submit",ev=>{ev.preventDefault();const n=$("sp-mname").value.trim().replace(/\s+/g," ");if(!n)return;if(S.m.includes(n)){toast("Tên này có rồi.");return}(S.a=S.a||{})[n]=pickAnimal();S.m.push(n);$("sp-mname").value="";save();render();$("sp-mname").focus()});
+$("sp-mform").addEventListener("submit",ev=>{ev.preventDefault();const n=$("sp-mname").value.trim().replace(/\s+/g," ").replace(/[.\/\[\]*`~]/g,"");if(!n)return;if(S.m.includes(n)){toast("Tên này có rồi.");return}
+ const emo=pickAnimal();S.m=[...S.m,n];S.a={...S.a,[n]:emo};$("sp-mname").value="";write(()=>op.addMember(n,emo));$("sp-mname").focus()});
 $("sp-avs").addEventListener("click",ev=>{const i=ev.target.dataset.m;if(i==null)return;const m=S.m[i];
  if(S.e.some(e=>e.payer===m||e.among.includes(m))){toast(`${m} đang có trong khoản chi nên chưa xoá được.`);return}
- const old=[...S.m];S.m.splice(i,1);save();render();toast(`Đã xoá ${m}.`,()=>{S.m=old;save();render()})});
-// sheet
-const sheet=$("sp-sheet");let editI=null;
+ const old=[...S.m],nw=S.m.filter(x=>x!==m);S.m=nw;write(()=>op.setMembers(nw));toast(`Đã xoá ${m}.`,()=>{S.m=old;write(()=>op.setMembers(old))})});
+
+/* ---------- expense sheet ---------- */
+const sheet=$("sp-sheet");let editId=null;
 $("sp-cats").innerHTML=CATS.map(([k,ic,l],i)=>`<label><input type="radio" name="spcat" value="${k}"${i?"":" checked"}><span>${ic}<small>${l}</small></span></label>`).join("");
 $("sp-quick").innerHTML=[50,100,200,500].map(v=>`<button type="button" data-q="${v}">+${v}k</button>`).join("")+`<button type="button" data-q="0">Xoá số</button>`;
 const amtK=()=>{const v=+String($("sp-amt").value).replace(/[^\d]/g,"");return v||0};
 function prev(){const a=amtK()*1000,n=[...$("sp-among").querySelectorAll("input:checked")].length;$("sp-prev").textContent=a&&n?`${n} người · mỗi người ${fmt(a/n)}`:"";$("sp-all").textContent=n===S.m.length?"bỏ chọn hết":"cả nhóm"}
-function openSheet(i){
- editI=i;const e=i==null?null:S.e[i];if(e&&e.type==="pay"){const old=S.e[i];S.e.splice(i,1);save();render();toast("Đã xoá lần trả nợ.",()=>{S.e.splice(i,0,old);save();render()});return}
+function openSheet(id){
+ editId=id;const e=id?byId(id):null;
+ if(e&&e.type==="pay"){write(()=>op.delExp(id));S.e=S.e.filter(x=>x.id!==id);render();toast("Đã xoá lần trả nợ.",()=>{S.e.push(e);write(()=>op.putExp(e))});return}
  $("sp-sh-t").textContent=e?"Sửa khoản chi":"Thêm khoản chi";$("sp-del").hidden=!e;$("sp-err").textContent="";
- const lastPayer=e?e.payer:(S.e.length?S.e[S.e.length-1].payer:S.m[0]);
+ const last=[...S.e].sort((a,b)=>(a.c||0)-(b.c||0)).pop();
+ const lastPayer=e?e.payer:(last?last.payer:S.m[0]);
  $("sp-payer").innerHTML=S.m.map(m=>`<label><input type="radio" name="sppay" value="${esc(m)}"${m===lastPayer?" checked":""}><span>${av(m)}<em>${esc(m)}</em></span></label>`).join("");
  $("sp-among").innerHTML=S.m.map(m=>`<label><input type="checkbox" value="${esc(m)}"${!e||e.among.includes(m)?" checked":""}><span>${av(m)}<em>${esc(m)}</em></span></label>`).join("");
- $("sp-amt").value=e?String(Math.round(e.amt/1000)):"";$("sp-date").value=e?(e.d||""):(S.e.length&&S.e[S.e.length-1].d)||today();$("sp-desc").value=e?e.desc:"";
+ $("sp-amt").value=e?String(Math.round(e.amt/1000)):"";$("sp-desc").value=e?e.desc||"":"";
+ $("sp-date").value=e?(e.d||""):(last&&last.d)||today();
  const ck=sheet.querySelector(`input[name=spcat][value="${e?e.cat||"khac":"an"}"]`);if(ck)ck.checked=true;
  prev();sheet.showModal();if(!e)setTimeout(()=>$("sp-amt").focus(),60);
 }
 $("sp-fab").onclick=()=>{if(S.m.length<2){toast("Thêm ít nhất 2 người trước nhé.");$("sp-mform").hidden=false;$("sp-mname").focus();return}openSheet(null)};
-$("sp-list").addEventListener("click",ev=>{const li=ev.target.closest("li[data-i]");if(li)openSheet(+li.dataset.i)});
+$("sp-list").addEventListener("click",ev=>{const li=ev.target.closest("li[data-id]");if(li)openSheet(li.dataset.id)});
 $("sp-cancel").onclick=()=>sheet.close();
 sheet.addEventListener("click",ev=>{if(ev.target===sheet)sheet.close()});
 $("sp-amt").addEventListener("input",()=>{$("sp-amt").value=$("sp-amt").value.replace(/[^\d]/g,"").slice(0,7);prev()});
@@ -611,24 +665,44 @@ $("sp-all").onclick=()=>{const bx=[...$("sp-among").querySelectorAll("input")],a
 $("sp-eform").addEventListener("submit",ev=>{ev.preventDefault();const err=$("sp-err");
  const amt=amtK()*1000,payer=(sheet.querySelector("input[name=sppay]:checked")||{}).value,among=[...$("sp-among").querySelectorAll("input:checked")].map(x=>x.value),cat=(sheet.querySelector("input[name=spcat]:checked")||{}).value||"khac";
  if(!amt)return err.textContent="Nhập số tiền trước nhé.";if(!payer)return err.textContent="Chọn người trả.";if(!among.length)return err.textContent="Chọn ít nhất 1 người để chia.";
- const rec={desc:$("sp-desc").value.trim(),amt,payer,among,cat,d:$("sp-date").value||""};
- if(editI==null)S.e.push(rec);else S.e[editI]=rec;save();render();sheet.close();toast(editI==null?`Đã thêm ${fmt(amt)} ✓`:"Đã lưu thay đổi.")});
-$("sp-del").onclick=()=>{const i=editI,old=S.e[i];S.e.splice(i,1);save();render();sheet.close();toast("Đã xoá khoản chi.",()=>{S.e.splice(i,0,old);save();render()})};
-$("sp-settle").addEventListener("click",ev=>{const i=ev.target.dataset.paid;if(i==null)return;const[f,to,x]=$("sp-settle")._t[i];S.e.push({type:"pay",desc:"",amt:x,payer:f,among:[to],d:today()});save();render();toast(`Đã ghi ${f} trả ${to} ${fmt(x)}.`,()=>{S.e.pop();save();render()})});
+ const old=editId?byId(editId):null;
+ const rec={id:editId||rid(10),desc:$("sp-desc").value.trim(),amt,payer,among,cat,d:$("sp-date").value||"",c:old&&old.c||Date.now()};
+ const i=S.e.findIndex(x=>x.id===rec.id);i<0?S.e.push(rec):S.e[i]=rec;
+ write(()=>op.putExp(rec));sheet.close();toast(old?"Đã lưu thay đổi.":`Đã thêm ${fmt(amt)} ✓`)});
+$("sp-del").onclick=()=>{const e=byId(editId);if(!e)return;S.e=S.e.filter(x=>x.id!==e.id);write(()=>op.delExp(e.id));sheet.close();toast("Đã xoá khoản chi.",()=>{S.e.push(e);write(()=>op.putExp(e))})};
+$("sp-settle").addEventListener("click",ev=>{const i=ev.target.dataset.paid;if(i==null)return;const[f,to,x]=$("sp-settle")._t[i];const rec={id:rid(10),type:"pay",desc:"",amt:x,payer:f,among:[to],d:today(),c:Date.now()};S.e.push(rec);write(()=>op.putExp(rec));toast(`Đã ghi ${f} trả ${to} ${fmt(x)}.`,()=>{S.e=S.e.filter(y=>y.id!==rec.id);write(()=>op.delExp(rec.id))})});
+
+/* ---------- share / copy / new book ---------- */
+const mobile=()=>navigator.share&&matchMedia("(pointer:coarse)").matches;
 async function copy(text,ok){try{await navigator.clipboard.writeText(text);toast(ok)}catch(_){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(ok)}catch(__){toast("Không sao chép được.")}ta.remove()}}
 $("sp-copy").onclick=()=>{const{t}=calc(),sp=spend(),tot=sp.reduce((a,e)=>a+e.amt,0);
- const txt=["💸 Chia tiền Đà Lạt",`Tổng: ${fmt(tot)}${S.m.length?` (~${fmt(tot/S.m.length)}/người)`:""}`,"",...[...sp].sort((x,y)=>(x.d||"").localeCompare(y.d||"")).flatMap((e,k,a)=>[...(k===0||(a[k-1].d||"")!==(e.d||"")?[`📅 ${dayLbl(e.d).replace("Hôm nay · ","")}`]:[]),`${catOf(e.cat)[1]} ${e.desc||catOf(e.cat)[2]}: ${fmt(e.amt)} – ${e.payer} trả`]),"","👉 Cần chuyển:",...(t.length?t.map(([f,to,x])=>`• ${f} → ${to}: ${fmt(x)}`):["Không ai nợ ai 🎉"])].join("\n");
- if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({text:txt}).catch(()=>{})}else copy(txt,"Đã sao chép, dán vào nhóm chat là xong.")};
+ const txt=["💸 Chia tiền Đà Lạt",`Tổng: ${fmt(tot)}${S.m.length?` (~${fmt(tot/S.m.length)}/người)`:""}`,"",...[...sp].sort((x,y)=>(x.d||"").localeCompare(y.d||"")||(x.c||0)-(y.c||0)).flatMap((e,k,a)=>[...(k===0||(a[k-1].d||"")!==(e.d||"")?[`📅 ${dayLbl(e.d).replace("Hôm nay · ","")}`]:[]),`${catOf(e.cat)[1]} ${e.desc||catOf(e.cat)[2]}: ${fmt(e.amt)} – ${e.payer} trả`]),"","👉 Cần chuyển:",...(t.length?t.map(([f,to,x])=>`• ${f} → ${to}: ${fmt(x)}`):["Không ai nợ ai 🎉"]),...(mode==="cloud"&&book?["","Sổ nhóm: "+location.href.split("#")[0]+"#so="+book]:[])].join("\n");
+ if(mobile())navigator.share({text:txt}).catch(()=>{});else copy(txt,"Đã sao chép, dán vào nhóm chat là xong.")};
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));
-$("sp-share").onclick=()=>{const u=location.href.split("#")[0]+"#chia="+enc(S);if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({title:"Chia tiền Đà Lạt",url:u}).catch(()=>{})}else copy(u,"Đã sao chép link, gửi cho cả nhóm nhé.")};
-$("sp-reset").onclick=()=>{if(!S.m.length&&!S.e.length)return;const old=S;S={m:[],e:[]};save();render();toast("Đã xoá hết dữ liệu.",()=>{S=old;save();render()})};
-const h=location.hash.match(/^#chia=(.+)$/);
-if(h){try{const d=dec(h[1]);if(d&&Array.isArray(d.m)&&Array.isArray(d.e)){$("sp-import").hidden=false;
- const done=()=>{$("sp-import").hidden=true;history.replaceState(null,"","#chia-tien")};
- $("sp-imp-yes").onclick=()=>{S=d;save();render();done()};$("sp-imp-no").onclick=done;
- setTimeout(()=>$("chia-tien").scrollIntoView(),300)}}catch(_){}}
-render();
+$("sp-share").onclick=async()=>{let u;
+ if(mode==="cloud"){if(!book)await newBook();u=location.href.split("#")[0]+"#so="+book}else u=location.href.split("#")[0]+"#chia="+enc(S);
+ if(mobile())navigator.share({title:"Sổ chia tiền Đà Lạt",url:u}).catch(()=>{});else copy(u,mode==="cloud"?"Đã sao chép link sổ nhóm. Ai mở link đều xem và ghi chung được.":"Đã sao chép link.")};
+$("sp-reset").onclick=async ev=>{const b=ev.currentTarget;if(!S.m.length&&!S.e.length)return;
+ if(!b.dataset.arm){b.dataset.arm=1;b.textContent=mode==="cloud"?"Bấm lần nữa để mở sổ trống":"Bấm lần nữa để xoá hết";setTimeout(()=>{delete b.dataset.arm;render()},3500);return}
+ delete b.dataset.arm;
+ if(mode==="cloud"){const oldBook=book;book=null;ls.del(BOOK);unsub.forEach(f=>f());unsub=[];S={m:[],a:{},e:[]};history.replaceState(null,"",location.pathname+location.search+"#chia-tien");render();setSync("Sổ mới · thêm người để bắt đầu","ok");toast("Đã mở sổ trống. Sổ cũ vẫn còn qua link cũ.",()=>{listen(oldBook)})}
+ else{const old=S;S={m:[],a:{},e:[]};saveLocal();render();toast("Đã xoá hết dữ liệu.",()=>{S=old;saveLocal();render()})}};
+
+/* ---------- boot ---------- */
+function legacyLocal(){try{const t=JSON.parse(ls.get(KEY)||"null");if(t&&Array.isArray(t.m)&&t.m.length){t.a=t.a||{};t.e=(t.e||[]).map((e,i)=>({id:e.id||rid(10),c:e.c||Date.now()-1e6+i,...e}));return t}}catch(_){}return null}
+function importBanner(data,label,onYes){$("sp-import").hidden=false;$("sp-import").querySelector("span").textContent=label;
+ const done=()=>{$("sp-import").hidden=true};$("sp-imp-yes").onclick=()=>{done();onYes()};$("sp-imp-no").onclick=()=>{done();ls.set(KEY+"-done","1")};}
+(async()=>{
+ const hb=location.hash.match(/^#so=([a-z0-9]{6,32})$/),hc=location.hash.match(/^#chia=(.+)$/);
+ const legacy=legacyLocal();S=legacy||S;render();
+ try{await loadFirebase();mode="cloud"}catch(err){console.warn("Firebase off:",err);mode="local";setSync("Chỉ lưu trên máy này","");if(hc){try{const d=dec(hc[1]);importBanner(d,"Link này có dữ liệu chia tiền của nhóm bạn.",()=>{S={a:{},...d};S.e=S.e.map((e,i)=>({id:e.id||rid(10),c:e.c||i,...e}));saveLocal();render()})}catch(_){}}render();return}
+ S={m:[],a:{},e:[]};
+ if(hb){listen(hb[1]);setTimeout(()=>$("chia-tien").scrollIntoView(),300)}
+ else if(ls.get(BOOK))listen(ls.get(BOOK));
+ else{render();setSync("Thêm người để tạo sổ nhóm","")}
+ if(hc){try{const d=dec(hc[1]);d.e=(d.e||[]).map((e,i)=>({id:e.id||rid(10),c:e.c||Date.now()+i,...e}));importBanner(d,"Link cũ này có dữ liệu chia tiền. Chép vào một sổ nhóm mới?",async()=>{await newBook(d);history.replaceState(null,"","#so="+book);toast("Đã tạo sổ nhóm từ link cũ.")});setTimeout(()=>$("chia-tien").scrollIntoView(),300)}catch(_){}}
+ else if(legacy&&!ls.get(KEY+"-done")&&!hb){importBanner(legacy,`Máy này còn dữ liệu chia tiền cũ (${legacy.m.length} người, ${legacy.e.length} khoản). Đưa lên sổ nhóm online?`,async()=>{await newBook(legacy);ls.set(KEY+"-done","1");toast("Đã đưa dữ liệu cũ lên sổ nhóm ✓")})}
 })();
 </script>
 </main>
